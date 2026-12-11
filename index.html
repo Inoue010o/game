@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<title>記憶と空間 ― Salmemory</title>
+<meta name="description" content="家の中に散らばった記憶を集め、空の海を渡る鯨とともに、天国の島へ向かう3D探索ゲーム。">
+<link rel="icon" href="TemplateData/favicon.ico">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #05070f; }
+  #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #05070f; outline: none; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, #13203a 0%, #05070f 70%); color: #efe6d2;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; transition: opacity .8s; }
+  #loading h1 { font-weight: 400; font-size: clamp(28px, 5vw, 48px); letter-spacing: .25em; margin: 0 0 .3em; }
+  #loading p { margin: 0; font-size: clamp(13px, 1.8vw, 16px); letter-spacing: .15em; color: #b8b3a6; }
+  #bar { width: min(360px, 70vw); height: 2px; background: rgba(239,230,210,.18); margin: 2.4em 0 1em; }
+  #fill { width: 0; height: 100%; background: #f0d9a0; transition: width .2s; }
+  #hint { font-size: 12px; color: #8b8778; letter-spacing: .1em; text-align: center; line-height: 1.9; }
+  #err { color: #ffb4a8; font-size: 14px; margin-top: 1em; display: none; text-align: center; padding: 0 20px; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading">
+  <h1>記憶と空間</h1>
+  <p>Salmemory</p>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="hint">読みこみ中…<br>マウスとキーボード（WASD・E）で遊びます。音が出ます。</div>
+  <div id="err"></div>
+</div>
+<script>
+  var canvas = document.querySelector("#unity-canvas");
+  var config = {
+    dataUrl: "Build/kioku.data.unityweb",
+    frameworkUrl: "Build/kioku.framework.js.unityweb",
+    codeUrl: "Build/kioku.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "My project (6)",
+    productVersion: "0.1.0",
+    showBanner: function (msg, type) { if (type === "error") { var e = document.querySelector("#err"); e.style.display = "block"; e.textContent = msg; } }
+  };
+  var script = document.createElement("script");
+  script.src = "Build/kioku.loader.js";
+  script.onload = function () {
+    createUnityInstance(canvas, config, function (p) {
+      document.querySelector("#fill").style.width = (100 * p) + "%";
+    }).then(function () {
+      var l = document.querySelector("#loading");
+      l.style.opacity = "0";
+      setTimeout(function () { l.style.display = "none"; }, 900);
+      canvas.focus();
+    }).catch(function (m) {
+      var e = document.querySelector("#err"); e.style.display = "block";
+      e.textContent = "読みこめませんでした。パソコンの Chrome / Edge / Safari の最新版でお試しください。（" + m + "）";
+    });
+  };
+  document.body.appendChild(script);
+</script>
+</body>
+</html>
